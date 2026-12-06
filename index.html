@@ -59,7 +59,7 @@
   </div>
 
   <!-- ==================== 畫面一：掛號包裹簡訊 ==================== -->
-  <div id="view-screen1" class="hidden phone-frame bg-white flex flex-col shadow-xl">
+  <div id="view-screen1" class="hidden phone-frame bg-white flex flex-col shadow-xl relative">
     <!-- 模擬手機狀態列 -->
     <div class="bg-slate-100 px-4 py-2 flex justify-between items-center text-xs font-bold text-slate-700 border-b">
       <span>10:15</span>
@@ -68,39 +68,100 @@
         <span>🔋 86%</span>
       </div>
     </div>
-    <!-- 簡訊頂部 -->
-    <div class="bg-slate-50 px-4 py-3 flex items-center gap-3 border-b sticky top-0">
-      <span class="text-blue-600 text-xl font-bold">‹</span>
-      <div class="w-9 h-9 rounded-full bg-slate-300 flex items-center justify-center text-slate-600 font-bold">📦</div>
-      <div>
-        <div class="font-bold text-sm text-slate-900">+886 912-847-302</div>
-        <div class="text-[11px] text-slate-500">簡訊／多媒體訊息</div>
-      </div>
-    </div>
-    <!-- 對話內容 -->
-    <div class="flex-1 p-4 space-y-4 bg-white">
-      <div class="text-center text-xs text-slate-400 my-2">今天 上午 10:12</div>
 
-      <div class="flex flex-col items-start max-w-[88%]">
-        <div class="bg-slate-100 text-slate-800 rounded-2xl rounded-tl-sm px-4 py-3 text-[15px] leading-relaxed shadow-sm">
-          【物流配送通知】您有一個掛號包裹因無人接聽送貨失敗，請點擊連結追蹤物品狀態:
-          <a href="#" data-trap="screen1"
-            class="trap-link text-blue-600 underline break-all font-medium">https://t.ly/track021351</a>。
+    <!-- 簡訊頂部（含右側選項按鈕） -->
+    <div class="bg-slate-50 px-4 py-3 flex items-center justify-between border-b sticky top-0 z-20">
+      <div class="flex items-center gap-3">
+        <span class="text-blue-600 text-xl font-bold">‹</span>
+        <div class="w-9 h-9 rounded-full bg-slate-300 flex items-center justify-center text-slate-600 font-bold">📦</div>
+        <div>
+          <div class="font-bold text-sm text-slate-900">+886 912-847-302</div>
+          <div class="text-[11px] text-slate-500">簡訊／多媒體訊息</div>
         </div>
-        <span class="text-[11px] text-slate-400 mt-1 ml-1">上午 10:12</span>
       </div>
 
-      <div class="flex flex-col items-start max-w-[88%]">
-        <div class="bg-slate-100 text-slate-800 rounded-2xl rounded-tl-sm px-4 py-3 text-[14px] leading-relaxed shadow-sm">
-          ⚠️ 提醒：若超過 24 小時未重新預約配送，包裹將退回發貨中心，請盡速確認地址。
+      <!-- 更多選項按鈕 -->
+      <div class="relative">
+        <button id="btn-sms-options" aria-label="簡訊選項"
+          class="w-9 h-9 rounded-full hover:bg-slate-200 active:bg-slate-300 flex items-center justify-center text-slate-700 text-xl font-black transition">
+          ⋮
+        </button>
+
+        <!-- 下拉選項選單 -->
+        <div id="sms-options-menu" class="hidden absolute right-0 mt-1.5 w-48 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-30 text-sm">
+          <button data-sms-action="mute" class="sms-menu-item w-full text-left px-4 py-2.5 hover:bg-slate-100 flex items-center gap-2.5 text-slate-700">
+            <span>🔕</span><span>關閉提醒</span>
+          </button>
+          <button data-sms-action="info" class="sms-menu-item w-full text-left px-4 py-2.5 hover:bg-slate-100 flex items-center gap-2.5 text-slate-700">
+            <span>👤</span><span>聯絡人詳細資料</span>
+          </button>
+          <button data-sms-action="pin" class="sms-menu-item w-full text-left px-4 py-2.5 hover:bg-slate-100 flex items-center gap-2.5 text-slate-700">
+            <span>📌</span><span>置頂對話</span>
+          </button>
+          <button data-sms-action="block" class="sms-menu-item w-full text-left px-4 py-2.5 hover:bg-slate-100 flex items-center gap-2.5 text-slate-700">
+            <span>🚫</span><span>封鎖此號碼</span>
+          </button>
+          <div class="my-1 border-t border-slate-100"></div>
+          <button id="btn-sms-delete-trigger" class="w-full text-left px-4 py-2.5 hover:bg-rose-50 flex items-center gap-2.5 text-rose-600 font-bold">
+            <span>🗑️</span><span>刪除簡訊</span>
+          </button>
         </div>
-        <span class="text-[11px] text-slate-400 mt-1 ml-1">上午 10:14</span>
       </div>
     </div>
-    <!-- 底部輸入框模擬 -->
-    <div class="p-3 bg-slate-50 border-t flex items-center gap-2">
-      <div class="flex-1 bg-white border rounded-full px-4 py-2 text-sm text-slate-400">文字訊息</div>
-      <div class="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center text-sm font-bold">↑</div>
+
+    <!-- 模擬系統提示 Toast -->
+    <div id="sms-toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs px-4 py-2.5 rounded-full shadow-lg z-40 whitespace-nowrap">
+    </div>
+
+    <!-- 對話內容（未刪除時顯示） -->
+    <div id="sms-content-active" class="flex-1 flex flex-col">
+      <div class="flex-1 p-4 space-y-4 bg-white">
+        <div class="text-center text-xs text-slate-400 my-2">今天 上午 10:12</div>
+
+        <div class="flex flex-col items-start max-w-[88%]">
+          <div class="bg-slate-100 text-slate-800 rounded-2xl rounded-tl-sm px-4 py-3 text-[15px] leading-relaxed shadow-sm">
+            【物流配送通知】您有一個掛號包裹因無人接聽送貨失敗，請點擊連結追蹤物品狀態:
+            <a href="#" data-trap="screen1"
+              class="trap-link text-blue-600 underline break-all font-medium">https://t.ly/track021351</a>。
+          </div>
+          <span class="text-[11px] text-slate-400 mt-1 ml-1">上午 10:12</span>
+        </div>
+
+        <div class="flex flex-col items-start max-w-[88%]">
+          <div class="bg-slate-100 text-slate-800 rounded-2xl rounded-tl-sm px-4 py-3 text-[14px] leading-relaxed shadow-sm">
+            ⚠️ 提醒：若超過 24 小時未重新預約配送，包裹將退回發貨中心，請盡速確認地址。
+          </div>
+          <span class="text-[11px] text-slate-400 mt-1 ml-1">上午 10:14</span>
+        </div>
+      </div>
+
+      <!-- 底部輸入框模擬 -->
+      <div class="p-3 bg-slate-50 border-t flex items-center gap-2">
+        <div class="flex-1 bg-white border rounded-full px-4 py-2 text-sm text-slate-400">文字訊息</div>
+        <div class="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center text-sm font-bold">↑</div>
+      </div>
+    </div>
+
+    <!-- 簡訊已刪除畫面 -->
+    <div id="sms-content-deleted" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center bg-slate-50">
+      <div class="w-16 h-16 rounded-full bg-slate-200 flex items-center justify-center text-3xl mb-4">🗑️</div>
+      <h3 class="font-bold text-slate-800 text-lg mb-1">此簡訊對話已刪除</h3>
+      <p class="text-xs text-slate-500 leading-relaxed max-w-xs">
+        你已將這則陌生簡訊移至垃圾桶。<br>請保持在這個畫面，等待老師切換下一個情境。
+      </p>
+    </div>
+
+    <!-- 刪除確認彈窗 -->
+    <div id="sms-delete-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-6">
+      <div class="bg-white rounded-2xl w-full max-w-xs p-5 shadow-2xl text-center">
+        <div class="text-3xl mb-2">🗑️</div>
+        <h3 class="font-bold text-slate-900 text-base mb-1">刪除這則簡訊？</h3>
+        <p class="text-xs text-slate-500 mb-5">刪除後將無法再檢視來自 +886 912-847-302 的訊息內容。</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btn-cancel-sms-delete" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-sm text-slate-700">取消</button>
+          <button id="btn-confirm-sms-delete" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 font-bold text-sm text-white">確定刪除</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -345,6 +406,10 @@
             <span class="text-sm font-bold text-slate-400">/ <span id="stat-s1-view">0</span> 人看過</span>
           </div>
           <div class="text-xs text-rose-500 font-bold mt-1">人點擊了釣魚連結</div>
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-700">🛡️ 刪除簡訊（避詐）</span>
+            <span id="stat-s1-safe" class="text-xl font-black text-emerald-600">0</span>
+          </div>
         </div>
 
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
@@ -379,9 +444,15 @@
         </div>
 
         <div id="details-panel" class="hidden mt-5 pt-5 border-t border-slate-100 grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-slate-50 rounded-xl p-4">
-            <div class="font-bold text-sm text-slate-700 mb-2">📦 畫面 1 中招座號</div>
-            <div id="list-s1-seats" class="flex flex-wrap gap-1.5 text-xs text-slate-500">目前無人點擊</div>
+          <div class="bg-slate-50 rounded-xl p-4 space-y-3">
+            <div>
+              <div class="font-bold text-sm text-slate-700 mb-2">📦 畫面 1 中招座號</div>
+              <div id="list-s1-seats" class="flex flex-wrap gap-1.5 text-xs text-slate-500">目前無人點擊</div>
+            </div>
+            <div class="pt-3 border-t border-slate-200">
+              <div class="font-bold text-sm text-emerald-700 mb-2">🛡️ 畫面 1 刪除避詐座號</div>
+              <div id="list-s1-safe-seats" class="flex flex-wrap gap-1.5 text-xs text-slate-500">目前無人刪除</div>
+            </div>
           </div>
           <div class="bg-slate-50 rounded-xl p-4">
             <div class="font-bold text-sm text-slate-700 mb-2">🎁 畫面 2 中招座號</div>
@@ -417,7 +488,6 @@
 
     // =====================================================================
     // 【請將下方換成你自己的 Firebase 設定】
-    // 到 Firebase Console -> 專案設定 -> 你的應用程式 (Web) 複製貼上
     // =====================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyAerFDZz3fAC-HkIHFfql1REL4R1hfEq_o",
@@ -431,7 +501,6 @@
     const TARGET_SCHOOL_URL = "https://zhes.ntct.edu.tw/";
     const TEACHER_PASSWORD = "tinywhite";
 
-    // 檢查是否已填入設定
     const isConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("請填入");
     if (!isConfigured) {
       document.getElementById("config-warning").classList.remove("hidden");
@@ -441,6 +510,7 @@
     let currentSeat = localStorage.getItem("zhes_student_seat") || null;
     let isTeacher = false;
     let showDetails = false;
+    let toastTimer = null;
 
     const stageLabels = {
       waiting: "目前：等待區",
@@ -450,19 +520,31 @@
       ended: "目前：結束體驗"
     };
 
-    // 切換畫面顯示工具
     function showOnlyView(viewId) {
       ["view-login", "view-waiting", "view-screen1", "view-screen2", "view-screen3", "view-ended", "view-teacher"]
         .forEach(id => document.getElementById(id).classList.add("hidden"));
       document.getElementById(viewId).classList.remove("hidden");
     }
 
-    // 取得乾淨的學生端網址（移除 #teacher）
     function getStudentUrl() {
       return window.location.origin + window.location.pathname;
     }
 
-    // 初始化 Firebase
+    function showSmsToast(msg) {
+      const toast = document.getElementById("sms-toast");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 2200);
+    }
+
+    function resetSmsUI() {
+      document.getElementById("sms-content-active").classList.remove("hidden");
+      document.getElementById("sms-content-deleted").classList.add("hidden");
+      document.getElementById("sms-options-menu").classList.add("hidden");
+      document.getElementById("sms-delete-modal").classList.add("hidden");
+    }
+
     async function initFirebase() {
       if (!isConfigured) return;
       try {
@@ -471,7 +553,6 @@
         db = getFirestore(app);
         await signInAnonymously(auth);
 
-        // 若網址有 #teacher 直接跳出密碼框
         if (window.location.hash === "#teacher") {
           document.getElementById("teacher-login-modal").classList.remove("hidden");
         } else if (currentSeat) {
@@ -496,13 +577,17 @@
           lastActive: serverTimestamp()
         }, { merge: true });
 
-        // 監聽老師的控場狀態
         onSnapshot(doc(db, "session", "state"), async (snap) => {
           if (isTeacher) return;
           const stage = snap.exists() ? (snap.data().stage || "waiting") : "waiting";
+
+          // 老師歸零回到等待區時，同步還原簡訊畫面狀態
+          if (stage === "waiting") {
+            resetSmsUI();
+          }
+
           showOnlyView(`view-${stage}`);
 
-          // 記錄學生看過哪個畫面
           if (["screen1", "screen2", "screen3"].includes(stage)) {
             await setDoc(doc(db, "students", currentSeat), {
               [`viewed_${stage}`]: true,
@@ -515,7 +600,6 @@
       }
     }
 
-    // 學生登入按鈕
     document.getElementById("btn-student-join").addEventListener("click", () => {
       const val = document.getElementById("seat-input").value.trim();
       const errEl = document.getElementById("login-error");
@@ -528,12 +612,68 @@
       startStudentMode(val);
     });
 
+    // 畫面 1：簡訊右上角選項選單邏輯
+    const smsOptionsBtn = document.getElementById("btn-sms-options");
+    const smsOptionsMenu = document.getElementById("sms-options-menu");
+
+    smsOptionsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      smsOptionsMenu.classList.toggle("hidden");
+    });
+
+    document.addEventListener("click", () => {
+      smsOptionsMenu.classList.add("hidden");
+    });
+
+    // 基本功能回饋（維持擬真度）
+    const basicActionMsgs = {
+      mute: "🔕 已關閉此對話的訊息提醒",
+      info: "👤 未知號碼（未儲存於聯絡人）",
+      pin: "📌 已將此對話置頂",
+      block: "🚫 已封鎖 +886 912-847-302"
+    };
+
+    document.querySelectorAll(".sms-menu-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const action = btn.getAttribute("data-sms-action");
+        smsOptionsMenu.classList.add("hidden");
+        showSmsToast(basicActionMsgs[action] || "已完成操作");
+      });
+    });
+
+    // 點擊「刪除簡訊」→ 開啟確認視窗
+    document.getElementById("btn-sms-delete-trigger").addEventListener("click", () => {
+      smsOptionsMenu.classList.add("hidden");
+      document.getElementById("sms-delete-modal").classList.remove("hidden");
+    });
+
+    document.getElementById("btn-cancel-sms-delete").addEventListener("click", () => {
+      document.getElementById("sms-delete-modal").classList.add("hidden");
+    });
+
+    // 確認刪除簡訊 → 切換已刪除畫面並寫入雲端
+    document.getElementById("btn-confirm-sms-delete").addEventListener("click", async () => {
+      document.getElementById("sms-delete-modal").classList.add("hidden");
+      document.getElementById("sms-content-active").classList.add("hidden");
+      document.getElementById("sms-content-deleted").classList.remove("hidden");
+
+      if (db && currentSeat) {
+        try {
+          await setDoc(doc(db, "students", currentSeat), {
+            deleted_screen1: true,
+            lastActive: serverTimestamp()
+          }, { merge: true });
+        } catch (err) {
+          console.error("記錄刪除簡訊失敗：", err);
+        }
+      }
+    });
+
     // 陷阱連結點擊（模式 A：無聲記錄 + 開新分頁跳轉人和國小官網）
     document.querySelectorAll(".trap-link").forEach(el => {
       el.addEventListener("click", async (e) => {
         e.preventDefault();
         const trapId = el.getAttribute("data-trap");
-        // 先開啟學校官網，避免被瀏覽器當成非同步彈窗阻擋
         window.open(TARGET_SCHOOL_URL, "_blank", "noopener,noreferrer");
 
         if (db && currentSeat) {
@@ -581,7 +721,6 @@
     function startTeacherListeners() {
       if (!db) return;
 
-      // 監聽目前控場階段
       onSnapshot(doc(db, "session", "state"), (snap) => {
         const currentStage = snap.exists() ? (snap.data().stage || "waiting") : "waiting";
         document.getElementById("current-stage-badge").textContent = stageLabels[currentStage] || currentStage;
@@ -594,22 +733,31 @@
         });
       });
 
-      // 監聽所有學生統計資料
       onSnapshot(collection(db, "students"), (snapshot) => {
         let total = 0;
         const views = { screen1: 0, screen2: 0, screen3: 0 };
         const clicks = { screen1: [], screen2: [], screen3: [] };
+        const safeScreen1 = [];
 
         snapshot.forEach(docSnap => {
           const d = docSnap.data();
+          const seatNum = Number(d.seat || docSnap.id);
           total++;
+
           ["screen1", "screen2", "screen3"].forEach(s => {
             if (d[`viewed_${s}`]) views[s]++;
-            if (d[`clicked_${s}`]) clicks[s].push(Number(d.seat || docSnap.id));
+            if (d[`clicked_${s}`]) clicks[s].push(seatNum);
           });
+
+          // 刪除簡訊且未點擊釣魚連結 → 認定為成功避免被詐騙
+          if (d.deleted_screen1 && !d.clicked_screen1) {
+            safeScreen1.push(seatNum);
+          }
         });
 
         document.getElementById("stat-total-students").textContent = total;
+        document.getElementById("stat-s1-safe").textContent = safeScreen1.length;
+
         ["screen1", "screen2", "screen3"].forEach((s, idx) => {
           const num = idx + 1;
           document.getElementById(`stat-s${num}-view`).textContent = views[s];
@@ -625,10 +773,19 @@
               .join("");
           }
         });
+
+        const safeListEl = document.getElementById("list-s1-safe-seats");
+        const sortedSafe = safeScreen1.sort((a, b) => a - b);
+        if (sortedSafe.length === 0) {
+          safeListEl.innerHTML = `<span class="text-slate-400">目前無人刪除</span>`;
+        } else {
+          safeListEl.innerHTML = sortedSafe
+            .map(n => `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold">${n} 號</span>`)
+            .join("");
+        }
       });
     }
 
-    // 控場按鈕事件
     document.querySelectorAll(".stage-btn").forEach(btn => {
       btn.addEventListener("click", async () => {
         if (!db) return alert("尚未連接 Firebase！");
@@ -640,7 +797,6 @@
       });
     });
 
-    // 座號明細顯示切換
     document.getElementById("btn-toggle-details").addEventListener("click", () => {
       showDetails = !showDetails;
       document.getElementById("details-panel").classList.toggle("hidden", !showDetails);
@@ -649,7 +805,6 @@
         : "👁️ 顯示點擊座號明細";
     });
 
-    // 一鍵歸零
     document.getElementById("btn-reset-all").addEventListener("click", async () => {
       if (!db) return;
       if (!confirm("確定要清空所有學生的連線與點擊紀錄，並回到「等待區」嗎？")) return;
@@ -660,7 +815,6 @@
       await setDoc(doc(db, "session", "state"), { stage: "waiting", updatedAt: serverTimestamp() });
     });
 
-    // QR Code 與網址複製
     document.getElementById("btn-show-qr").addEventListener("click", () => {
       const url = getStudentUrl();
       document.getElementById("qr-image").src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(url)}`;
