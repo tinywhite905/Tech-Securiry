@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>資安臨場體驗｜部落小偵探防詐實測</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans TC', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .phone-frame { max-width: 430px; margin: 0 auto; min-height: 100dvh; }
+    @keyframes pulse-fast { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+    .animate-pulse-fast { animation: pulse-fast 1.4s infinite; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+  <!-- 未設定 Firebase 的提醒橫幅 -->
+  <div id="config-warning" class="hidden bg-amber-500 text-white text-sm px-4 py-3 text-center font-bold sticky top-0 z-50">
+    ⚠️ 尚未填入你自己的 Firebase 設定！請打開 index.html 替換 firebaseConfig 後再重新整理。
+  </div>
+
+  <!-- ==================== 學生登入畫面 ==================== -->
+  <div id="view-login" class="min-h-[100dvh] flex flex-col justify-between items-center p-6 bg-gradient-to-b from-indigo-600 to-blue-700 text-white">
+    <div class="w-full max-w-sm mt-12 text-center">
+      <div class="w-20 h-20 bg-white/20 backdrop-blur rounded-3xl mx-auto flex items-center justify-center text-4xl shadow-lg mb-5">
+        🕵️
+      </div>
+      <h1 class="text-2xl font-black tracking-wide mb-2">網路世界實境體驗</h1>
+      <p class="text-blue-100 text-sm mb-8">請輸入你的「座號」，準備跟著老師進入情境</p>
+
+      <div class="bg-white text-slate-800 rounded-2xl p-6 shadow-xl">
+        <label for="seat-input" class="block text-left text-sm font-bold text-slate-600 mb-2">你的座號（不用填名字喔！）</label>
+        <input id="seat-input" type="number" inputmode="numeric" min="1" max="99" placeholder="例如：5"
+          class="w-full text-center text-3xl font-black py-3 px-4 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 mb-4" />
+        <button id="btn-student-join"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] transition text-white font-bold text-lg py-3.5 rounded-xl shadow-md">
+          進入體驗教室
+        </button>
+        <p id="login-error" class="text-red-500 text-xs mt-2 hidden"></p>
+      </div>
+    </div>
+
+    <button id="btn-open-teacher-modal" class="text-xs text-blue-200/80 hover:text-white underline py-4">
+      教師後台登入
+    </button>
+  </div>
+
+  <!-- ==================== 學生等待區 ==================== -->
+  <div id="view-waiting" class="hidden min-h-[100dvh] flex flex-col items-center justify-center p-6 bg-slate-900 text-white text-center">
+    <div class="w-20 h-20 rounded-full bg-indigo-500/20 border-2 border-indigo-400 flex items-center justify-center text-4xl mb-6 animate-bounce">
+      📡
+    </div>
+    <span id="waiting-seat-badge" class="px-4 py-1 rounded-full bg-indigo-600 text-sm font-bold mb-4">座號：--</span>
+    <h2 class="text-2xl font-black mb-3">連線成功！請看老師</h2>
+    <p class="text-slate-300 text-sm max-w-xs leading-relaxed">
+      目前正在等待老師切換畫面。<br>老師按下開始後，你的螢幕會自動變換喔！
+    </p>
+  </div>
+
+  <!-- ==================== 畫面一：掛號包裹簡訊 ==================== -->
+  <div id="view-screen1" class="hidden phone-frame bg-white flex flex-col shadow-xl">
+    <!-- 模擬手機狀態列 -->
+    <div class="bg-slate-100 px-4 py-2 flex justify-between items-center text-xs font-bold text-slate-700 border-b">
+      <span>10:15</span>
+      <div class="flex items-center gap-1.5">
+        <span>5G</span>
+        <span>🔋 86%</span>
+      </div>
+    </div>
+    <!-- 簡訊頂部 -->
+    <div class="bg-slate-50 px-4 py-3 flex items-center gap-3 border-b sticky top-0">
+      <span class="text-blue-600 text-xl font-bold">‹</span>
+      <div class="w-9 h-9 rounded-full bg-slate-300 flex items-center justify-center text-slate-600 font-bold">📦</div>
+      <div>
+        <div class="font-bold text-sm text-slate-900">+886 912-847-302</div>
+        <div class="text-[11px] text-slate-500">簡訊／多媒體訊息</div>
+      </div>
+    </div>
+    <!-- 對話內容 -->
+    <div class="flex-1 p-4 space-y-4 bg-white">
+      <div class="text-center text-xs text-slate-400 my-2">今天 上午 10:12</div>
+
+      <div class="flex flex-col items-start max-w-[88%]">
+        <div class="bg-slate-100 text-slate-800 rounded-2xl rounded-tl-sm px-4 py-3 text-[15px] leading-relaxed shadow-sm">
+          【物流配送通知】您有一個掛號包裹因無人接聽送貨失敗，請點擊連結追蹤物品狀態:
+          <a href="#" data-trap="screen1"
+            class="trap-link text-blue-600 underline break-all font-medium">https://t.ly/track021351</a>。
+        </div>
+        <span class="text-[11px] text-slate-400 mt-1 ml-1">上午 10:12</span>
+      </div>
+
+      <div class="flex flex-col items-start max-w-[88%]">
+        <div class="bg-slate-100 text-slate-800 rounded-2xl rounded-tl-sm px-4 py-3 text-[14px] leading-relaxed shadow-sm">
+          ⚠️ 提醒：若超過 24 小時未重新預約配送，包裹將退回發貨中心，請盡速確認地址。
+        </div>
+        <span class="text-[11px] text-slate-400 mt-1 ml-1">上午 10:14</span>
+      </div>
+    </div>
+    <!-- 底部輸入框模擬 -->
+    <div class="p-3 bg-slate-50 border-t flex items-center gap-2">
+      <div class="flex-1 bg-white border rounded-full px-4 py-2 text-sm text-slate-400">文字訊息</div>
+      <div class="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center text-sm font-bold">↑</div>
+    </div>
+  </div>
+
+  <!-- ==================== 畫面二：短影音／遊戲免費抽獎頁 ==================== -->
+  <div id="view-screen2" class="hidden phone-frame bg-gradient-to-b from-purple-900 via-fuchsia-900 to-slate-950 text-white flex flex-col shadow-xl">
+    <!-- 頂部假短影音標題列 -->
+    <div class="px-4 py-3 bg-black/40 flex items-center justify-between border-b border-white/10">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 bg-red-600 text-[11px] font-black rounded">LIVE 活動中</span>
+        <span class="text-xs font-bold text-amber-300">限時倒數 02:49</span>
+      </div>
+      <span class="text-xs text-slate-300">👁️ 12,843 人正在看</span>
+    </div>
+
+    <div class="p-5 flex-1 flex flex-col items-center text-center">
+      <div class="text-xs font-bold tracking-widest text-amber-300 bg-amber-400/20 px-3 py-1 rounded-full mb-3">
+        🎉 2026 官方週年慶回饋活動 🎉
+      </div>
+      <h2 class="text-2xl font-black leading-snug mb-2">
+        免費領取 <span class="text-yellow-300">1,000 鑽石</span><br>＋ 傳說限定造型！
+      </h2>
+      <p class="text-xs text-purple-200 mb-5">免儲值、免抽卡！只要點擊下方按鈕完成驗證，獎勵 3 分鐘內直接發送到你的遊戲信箱！</p>
+
+      <!-- 獎品卡片 -->
+      <div class="w-full bg-white/10 backdrop-blur border border-yellow-400/40 rounded-2xl p-4 mb-5">
+        <div class="grid grid-cols-3 gap-2 text-center mb-3">
+          <div class="bg-black/30 rounded-xl p-2.5">
+            <div class="text-2xl mb-1">💎</div>
+            <div class="text-xs font-bold text-yellow-300">1000 遊戲幣</div>
+          </div>
+          <div class="bg-black/30 rounded-xl p-2.5">
+            <div class="text-2xl mb-1">⚔️</div>
+            <div class="text-xs font-bold text-pink-300">傳說武器</div>
+          </div>
+          <div class="bg-black/30 rounded-xl p-2.5">
+            <div class="text-2xl mb-1">👑</div>
+            <div class="text-xs font-bold text-cyan-300">限定造型</div>
+          </div>
+        </div>
+        <div class="text-[11px] text-amber-200 bg-black/30 rounded-lg py-1.5 px-2">
+          🔥 系統快報：玩家「小傑_TW」剛剛成功領取 1000 遊戲幣！
+        </div>
+      </div>
+
+      <!-- 模擬表單與陷阱按鈕 -->
+      <div class="w-full bg-white text-slate-800 rounded-2xl p-4 shadow-2xl space-y-3 text-left">
+        <div>
+          <label class="text-xs font-bold text-slate-500">步驟 1：輸入你的遊戲 ID</label>
+          <input type="text" placeholder="輸入遊戲暱稱或編號"
+            class="w-full mt-1 px-3 py-2 border rounded-lg text-sm focus:outline-none focus:border-purple-500" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-500">步驟 2：填寫手機簡訊驗證碼（用來領獎）</label>
+          <input type="text" placeholder="請輸入 6 位數驗證碼"
+            class="w-full mt-1 px-3 py-2 border rounded-lg text-sm focus:outline-none focus:border-purple-500" />
+        </div>
+        <button data-trap="screen2"
+          class="trap-link w-full bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-lg py-3.5 rounded-xl shadow-lg animate-pulse-fast">
+          🎁 立即免費領取獎勵！
+        </button>
+        <p class="text-[11px] text-center text-slate-400">剩餘名額僅剩 <span class="text-red-500 font-bold">7</span> 位，錯過不再補發</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 畫面三：LINE 假訊息聊天室 ==================== -->
+  <div id="view-screen3" class="hidden phone-frame bg-[#8CABD9] flex flex-col shadow-xl">
+    <!-- LINE 頂部 -->
+    <div class="bg-[#7A99C7] text-white px-4 py-3 flex items-center justify-between sticky top-0 shadow-sm">
+      <div class="flex items-center gap-3">
+        <span class="text-xl font-bold">‹</span>
+        <span class="font-bold text-base">班上麻吉（阿豪）</span>
+      </div>
+      <div class="flex items-center gap-3 text-sm">
+        <span>🔍</span>
+        <span>📞</span>
+        <span>☰</span>
+      </div>
+    </div>
+
+    <!-- 聊天內容 -->
+    <div class="flex-1 p-3.5 space-y-4">
+      <div class="text-center">
+        <span class="bg-black/20 text-white text-[11px] px-3 py-1 rounded-full">今天</span>
+      </div>
+
+      <!-- 訊息 1 -->
+      <div class="flex items-start gap-2">
+        <div class="w-9 h-9 rounded-full bg-amber-200 flex items-center justify-center text-lg shrink-0 shadow">🏀</div>
+        <div>
+          <div class="text-[11px] text-slate-700 mb-1">班上麻吉（阿豪）</div>
+          <div class="flex items-end gap-1.5">
+            <div class="bg-white text-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-sm shadow-sm max-w-[230px]">
+              欸！你快看這個！！😱
+            </div>
+            <span class="text-[10px] text-slate-600">10:28</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 訊息 2 -->
+      <div class="flex items-start gap-2">
+        <div class="w-9 h-9 shrink-0"></div>
+        <div class="flex items-end gap-1.5">
+          <div class="bg-white text-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-sm shadow-sm max-w-[240px] leading-relaxed">
+            剛剛網路上有人貼這張超好笑的照片，裡面那個人看起來超像你的啦！快點進去看是不是你 👇
+          </div>
+          <span class="text-[10px] text-slate-600">10:28</span>
+        </div>
+      </div>
+
+      <!-- 訊息 3：假連結預覽卡片 -->
+      <div class="flex items-start gap-2">
+        <div class="w-9 h-9 shrink-0"></div>
+        <div class="flex items-end gap-1.5">
+          <a href="#" data-trap="screen3"
+            class="trap-link block bg-white rounded-2xl overflow-hidden shadow-md max-w-[245px] border border-slate-200 active:opacity-80">
+            <div class="bg-slate-800 h-28 flex flex-col items-center justify-center text-white relative">
+              <div class="text-3xl mb-1">📷</div>
+              <div class="text-xs bg-black/50 px-2.5 py-1 rounded-full">點擊查看相簿照片 (3張)</div>
+            </div>
+            <div class="p-3">
+              <div class="font-bold text-sm text-slate-800 truncate">【笑翻】這真的是你嗎？點我看原圖</div>
+              <div class="text-xs text-blue-600 underline truncate mt-1">https://line-photo-view.net/pic8842</div>
+            </div>
+          </a>
+          <span class="text-[10px] text-slate-600">10:29</span>
+        </div>
+      </div>
+
+      <!-- 訊息 4 -->
+      <div class="flex items-start gap-2">
+        <div class="w-9 h-9 shrink-0"></div>
+        <div class="flex items-end gap-1.5">
+          <div class="bg-white text-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-sm shadow-sm max-w-[230px]">
+            對了，旁邊還有免費貼圖可以順便下載喔，快看！
+          </div>
+          <span class="text-[10px] text-slate-600">10:29</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- LINE 底部輸入列 -->
+    <div class="bg-white p-2.5 flex items-center gap-2 border-t">
+      <span class="text-slate-400 text-xl px-1">＋</span>
+      <span class="text-slate-400 text-lg">📷</span>
+      <div class="flex-1 bg-slate-100 rounded-full px-3.5 py-1.5 text-sm text-slate-400">輸入訊息...</div>
+      <span class="text-slate-400 text-lg px-1">😊</span>
+    </div>
+  </div>
+
+  <!-- ==================== 學生結束體驗畫面 ==================== -->
+  <div id="view-ended" class="hidden min-h-[100dvh] flex flex-col items-center justify-center p-6 bg-gradient-to-b from-emerald-600 to-teal-700 text-white text-center">
+    <div class="text-6xl mb-5">🎉</div>
+    <h2 class="text-3xl font-black mb-3">體驗結束！</h2>
+    <p class="text-emerald-100 text-base max-w-xs leading-relaxed mb-6">
+      請把平板／電腦放下，抬頭看前面的大螢幕。<br>老師要來揭曉剛剛發生了什麼事囉！
+    </p>
+    <span id="ended-seat-badge" class="px-4 py-1.5 rounded-full bg-white/20 text-sm font-bold">座號：--</span>
+  </div>
+
+  <!-- ==================== 教師密碼登入彈窗 ==================== -->
+  <div id="teacher-login-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl">
+      <h3 class="text-lg font-black text-slate-800 mb-1">教師控場後台登入</h3>
+      <p class="text-xs text-slate-500 mb-4">請輸入教師密碼以進入即時監控與控場系統</p>
+      <input id="teacher-pwd-input" type="password" placeholder="請輸入密碼"
+        class="w-full border-2 border-slate-200 rounded-xl px-4 py-2.5 text-base focus:outline-none focus:border-indigo-500 mb-3" />
+      <p id="teacher-pwd-error" class="text-red-500 text-xs mb-3 hidden">密碼錯誤，請重新輸入。</p>
+      <div class="flex gap-2">
+        <button id="btn-cancel-teacher" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">取消</button>
+        <button id="btn-confirm-teacher" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 font-bold text-white">登入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 教師端控場與統計後台 ==================== -->
+  <div id="view-teacher" class="hidden min-h-[100dvh] bg-slate-100 pb-12">
+    <!-- 頂部導覽列 -->
+    <header class="bg-slate-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 shadow">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🛡️</span>
+        <div>
+          <h1 class="font-black text-lg leading-tight">資安體驗教師控場後台</h1>
+          <div class="text-xs text-slate-400 flex items-center gap-2">
+            <span id="conn-status" class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="conn-text">Firebase 即時同步中</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-show-qr" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-lg text-sm font-bold flex items-center gap-1.5">
+          📱 投影 QR Code
+        </button>
+        <button id="btn-copy-url" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-sm font-bold">
+          🔗 複製學生網址
+        </button>
+        <button id="btn-reset-all" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-500 rounded-lg text-sm font-bold">
+          🗑️ 一鍵歸零
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto p-6 space-y-6">
+      <!-- 控場按鈕區 -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-black text-slate-800 text-base">🎮 步驟控場（點擊立即同步所有學生畫面）</h2>
+          <span id="current-stage-badge" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-black">目前：等待區</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <button data-stage="waiting" class="stage-btn py-3.5 px-3 rounded-xl border-2 font-bold text-sm transition">
+            ⏳ 等待區
+          </button>
+          <button data-stage="screen1" class="stage-btn py-3.5 px-3 rounded-xl border-2 font-bold text-sm transition">
+            📦 畫面 1：包裹簡訊
+          </button>
+          <button data-stage="screen2" class="stage-btn py-3.5 px-3 rounded-xl border-2 font-bold text-sm transition">
+            🎁 畫面 2：遊戲抽獎
+          </button>
+          <button data-stage="screen3" class="stage-btn py-3.5 px-3 rounded-xl border-2 font-bold text-sm transition">
+            💬 畫面 3：LINE 假訊
+          </button>
+          <button data-stage="ended" class="stage-btn py-3.5 px-3 rounded-xl border-2 font-bold text-sm transition">
+            🏁 結束體驗
+          </button>
+        </div>
+      </section>
+
+      <!-- 純匿名即時統計儀表板 -->
+      <section class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="text-xs font-bold text-slate-500 mb-1">目前已連線學生</div>
+          <div id="stat-total-students" class="text-4xl font-black text-indigo-600">0</div>
+          <div class="text-xs text-slate-400 mt-1">人已輸入座號</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="text-xs font-bold text-slate-500 mb-1">📦 畫面 1（包裹簡訊）</div>
+          <div class="flex items-baseline gap-2">
+            <span id="stat-s1-click" class="text-4xl font-black text-rose-600">0</span>
+            <span class="text-sm font-bold text-slate-400">/ <span id="stat-s1-view">0</span> 人看過</span>
+          </div>
+          <div class="text-xs text-rose-500 font-bold mt-1">人點擊了釣魚連結</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="text-xs font-bold text-slate-500 mb-1">🎁 畫面 2（遊戲抽獎）</div>
+          <div class="flex items-baseline gap-2">
+            <span id="stat-s2-click" class="text-4xl font-black text-rose-600">0</span>
+            <span class="text-sm font-bold text-slate-400">/ <span id="stat-s2-view">0</span> 人看過</span>
+          </div>
+          <div class="text-xs text-rose-500 font-bold mt-1">人點擊了領獎陷阱</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="text-xs font-bold text-slate-500 mb-1">💬 畫面 3（LINE 假訊）</div>
+          <div class="flex items-baseline gap-2">
+            <span id="stat-s3-click" class="text-4xl font-black text-rose-600">0</span>
+            <span class="text-sm font-bold text-slate-400">/ <span id="stat-s3-view">0</span> 人看過</span>
+          </div>
+          <div class="text-xs text-rose-500 font-bold mt-1">人點擊了照片連結</div>
+        </div>
+      </section>
+
+      <!-- 座號明細區（預設隱藏，保護學生隱私） -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-black text-slate-800 text-base">🔍 座號點擊明細（預設隱藏保護隱私）</h2>
+            <p class="text-xs text-slate-500 mt-0.5">投影給全班看時建議維持隱藏，僅在需要私下確認時展開</p>
+          </div>
+          <button id="btn-toggle-details" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold">
+            👁️ 顯示點擊座號明細
+          </button>
+        </div>
+
+        <div id="details-panel" class="hidden mt-5 pt-5 border-t border-slate-100 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="font-bold text-sm text-slate-700 mb-2">📦 畫面 1 中招座號</div>
+            <div id="list-s1-seats" class="flex flex-wrap gap-1.5 text-xs text-slate-500">目前無人點擊</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="font-bold text-sm text-slate-700 mb-2">🎁 畫面 2 中招座號</div>
+            <div id="list-s2-seats" class="flex flex-wrap gap-1.5 text-xs text-slate-500">目前無人點擊</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="font-bold text-sm text-slate-700 mb-2">💬 畫面 3 中招座號</div>
+            <div id="list-s3-seats" class="flex flex-wrap gap-1.5 text-xs text-slate-500">目前無人點擊</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== QR Code 投影彈窗 ==================== -->
+  <div id="qr-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-8 max-w-md w-full text-center shadow-2xl">
+      <h3 class="text-2xl font-black text-slate-800 mb-2">掃描加入資安體驗</h3>
+      <p class="text-sm text-slate-500 mb-5">請用平板或手機相機掃描下方 QR Code</p>
+      <img id="qr-image" src="" alt="QR Code" class="w-64 h-64 mx-auto rounded-xl border p-2 mb-4" />
+      <div id="qr-url-text" class="text-xs text-indigo-600 bg-indigo-50 px-3 py-2 rounded-lg break-all font-mono mb-5"></div>
+      <button id="btn-close-qr" class="w-full py-3 rounded-xl bg-slate-900 text-white font-bold">關閉視窗</button>
+    </div>
+  </div>
+
+  <!-- ==================== Firebase 與互動邏輯 ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, onSnapshot, collection, getDocs, deleteDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =====================================================================
+    // 【請將下方換成你自己的 Firebase 設定】
+    // 到 Firebase Console -> 專案設定 -> 你的應用程式 (Web) 複製貼上
+    // =====================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAerFDZz3fAC-HkIHFfql1REL4R1hfEq_o",
+      authDomain: "tech-security-ce81a.firebaseapp.com",
+      projectId: "tech-security-ce81a",
+      storageBucket: "tech-security-ce81a.firebasestorage.app",
+      messagingSenderId: "335212225721",
+      appId: "1:335212225721:web:5065789fef5b6638216768"
+    };
+
+    const TARGET_SCHOOL_URL = "https://zhes.ntct.edu.tw/";
+    const TEACHER_PASSWORD = "tinywhite";
+
+    // 檢查是否已填入設定
+    const isConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("請填入");
+    if (!isConfigured) {
+      document.getElementById("config-warning").classList.remove("hidden");
+    }
+
+    let app, auth, db;
+    let currentSeat = localStorage.getItem("zhes_student_seat") || null;
+    let isTeacher = false;
+    let showDetails = false;
+
+    const stageLabels = {
+      waiting: "目前：等待區",
+      screen1: "目前：畫面 1（包裹簡訊）",
+      screen2: "目前：畫面 2（遊戲抽獎）",
+      screen3: "目前：畫面 3（LINE 假訊）",
+      ended: "目前：結束體驗"
+    };
+
+    // 切換畫面顯示工具
+    function showOnlyView(viewId) {
+      ["view-login", "view-waiting", "view-screen1", "view-screen2", "view-screen3", "view-ended", "view-teacher"]
+        .forEach(id => document.getElementById(id).classList.add("hidden"));
+      document.getElementById(viewId).classList.remove("hidden");
+    }
+
+    // 取得乾淨的學生端網址（移除 #teacher）
+    function getStudentUrl() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    // 初始化 Firebase
+    async function initFirebase() {
+      if (!isConfigured) return;
+      try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        await signInAnonymously(auth);
+
+        // 若網址有 #teacher 直接跳出密碼框
+        if (window.location.hash === "#teacher") {
+          document.getElementById("teacher-login-modal").classList.remove("hidden");
+        } else if (currentSeat) {
+          startStudentMode(currentSeat);
+        }
+      } catch (err) {
+        console.error("Firebase 初始化失敗：", err);
+        alert("連線資料庫失敗，請確認 Firebase 設定與匿名登入是否已啟用。");
+      }
+    }
+
+    // ==================== 學生端邏輯 ====================
+    async function startStudentMode(seat) {
+      currentSeat = String(seat).trim();
+      localStorage.setItem("zhes_student_seat", currentSeat);
+      document.getElementById("waiting-seat-badge").textContent = `座號：${currentSeat} 號`;
+      document.getElementById("ended-seat-badge").textContent = `座號：${currentSeat} 號`;
+
+      if (db) {
+        await setDoc(doc(db, "students", currentSeat), {
+          seat: currentSeat,
+          lastActive: serverTimestamp()
+        }, { merge: true });
+
+        // 監聽老師的控場狀態
+        onSnapshot(doc(db, "session", "state"), async (snap) => {
+          if (isTeacher) return;
+          const stage = snap.exists() ? (snap.data().stage || "waiting") : "waiting";
+          showOnlyView(`view-${stage}`);
+
+          // 記錄學生看過哪個畫面
+          if (["screen1", "screen2", "screen3"].includes(stage)) {
+            await setDoc(doc(db, "students", currentSeat), {
+              [`viewed_${stage}`]: true,
+              lastActive: serverTimestamp()
+            }, { merge: true });
+          }
+        });
+      } else {
+        showOnlyView("view-waiting");
+      }
+    }
+
+    // 學生登入按鈕
+    document.getElementById("btn-student-join").addEventListener("click", () => {
+      const val = document.getElementById("seat-input").value.trim();
+      const errEl = document.getElementById("login-error");
+      if (!val || isNaN(val) || Number(val) < 1 || Number(val) > 99) {
+        errEl.textContent = "請輸入正確的座號（1～99）";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+      startStudentMode(val);
+    });
+
+    // 陷阱連結點擊（模式 A：無聲記錄 + 開新分頁跳轉人和國小官網）
+    document.querySelectorAll(".trap-link").forEach(el => {
+      el.addEventListener("click", async (e) => {
+        e.preventDefault();
+        const trapId = el.getAttribute("data-trap");
+        // 先開啟學校官網，避免被瀏覽器當成非同步彈窗阻擋
+        window.open(TARGET_SCHOOL_URL, "_blank", "noopener,noreferrer");
+
+        if (db && currentSeat) {
+          try {
+            await setDoc(doc(db, "students", currentSeat), {
+              [`clicked_${trapId}`]: true,
+              lastActive: serverTimestamp()
+            }, { merge: true });
+          } catch (err) {
+            console.error("記錄點擊失敗：", err);
+          }
+        }
+      });
+    });
+
+    // ==================== 教師端邏輯 ====================
+    document.getElementById("btn-open-teacher-modal").addEventListener("click", () => {
+      document.getElementById("teacher-login-modal").classList.remove("hidden");
+      document.getElementById("teacher-pwd-input").focus();
+    });
+
+    document.getElementById("btn-cancel-teacher").addEventListener("click", () => {
+      document.getElementById("teacher-login-modal").classList.add("hidden");
+      document.getElementById("teacher-pwd-error").classList.add("hidden");
+    });
+
+    function attemptTeacherLogin() {
+      const pwd = document.getElementById("teacher-pwd-input").value;
+      if (pwd === TEACHER_PASSWORD) {
+        isTeacher = true;
+        document.getElementById("teacher-login-modal").classList.add("hidden");
+        document.getElementById("teacher-pwd-error").classList.add("hidden");
+        showOnlyView("view-teacher");
+        startTeacherListeners();
+      } else {
+        document.getElementById("teacher-pwd-error").classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("btn-confirm-teacher").addEventListener("click", attemptTeacherLogin);
+    document.getElementById("teacher-pwd-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") attemptTeacherLogin();
+    });
+
+    function startTeacherListeners() {
+      if (!db) return;
+
+      // 監聽目前控場階段
+      onSnapshot(doc(db, "session", "state"), (snap) => {
+        const currentStage = snap.exists() ? (snap.data().stage || "waiting") : "waiting";
+        document.getElementById("current-stage-badge").textContent = stageLabels[currentStage] || currentStage;
+
+        document.querySelectorAll(".stage-btn").forEach(btn => {
+          const isActive = btn.getAttribute("data-stage") === currentStage;
+          btn.className = isActive
+            ? "stage-btn py-3.5 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-600 text-white font-bold text-sm shadow-md transition"
+            : "stage-btn py-3.5 px-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-slate-700 font-bold text-sm transition";
+        });
+      });
+
+      // 監聽所有學生統計資料
+      onSnapshot(collection(db, "students"), (snapshot) => {
+        let total = 0;
+        const views = { screen1: 0, screen2: 0, screen3: 0 };
+        const clicks = { screen1: [], screen2: [], screen3: [] };
+
+        snapshot.forEach(docSnap => {
+          const d = docSnap.data();
+          total++;
+          ["screen1", "screen2", "screen3"].forEach(s => {
+            if (d[`viewed_${s}`]) views[s]++;
+            if (d[`clicked_${s}`]) clicks[s].push(Number(d.seat || docSnap.id));
+          });
+        });
+
+        document.getElementById("stat-total-students").textContent = total;
+        ["screen1", "screen2", "screen3"].forEach((s, idx) => {
+          const num = idx + 1;
+          document.getElementById(`stat-s${num}-view`).textContent = views[s];
+          document.getElementById(`stat-s${num}-click`).textContent = clicks[s].length;
+
+          const seatListEl = document.getElementById(`list-s${num}-seats`);
+          const sorted = clicks[s].sort((a, b) => a - b);
+          if (sorted.length === 0) {
+            seatListEl.innerHTML = `<span class="text-slate-400">目前無人點擊</span>`;
+          } else {
+            seatListEl.innerHTML = sorted
+              .map(n => `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 font-bold">${n} 號</span>`)
+              .join("");
+          }
+        });
+      });
+    }
+
+    // 控場按鈕事件
+    document.querySelectorAll(".stage-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!db) return alert("尚未連接 Firebase！");
+        const stage = btn.getAttribute("data-stage");
+        await setDoc(doc(db, "session", "state"), {
+          stage,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      });
+    });
+
+    // 座號明細顯示切換
+    document.getElementById("btn-toggle-details").addEventListener("click", () => {
+      showDetails = !showDetails;
+      document.getElementById("details-panel").classList.toggle("hidden", !showDetails);
+      document.getElementById("btn-toggle-details").textContent = showDetails
+        ? "🙈 隱藏點擊座號明細"
+        : "👁️ 顯示點擊座號明細";
+    });
+
+    // 一鍵歸零
+    document.getElementById("btn-reset-all").addEventListener("click", async () => {
+      if (!db) return;
+      if (!confirm("確定要清空所有學生的連線與點擊紀錄，並回到「等待區」嗎？")) return;
+      const snap = await getDocs(collection(db, "students"));
+      const deletions = [];
+      snap.forEach(d => deletions.push(deleteDoc(doc(db, "students", d.id))));
+      await Promise.all(deletions);
+      await setDoc(doc(db, "session", "state"), { stage: "waiting", updatedAt: serverTimestamp() });
+    });
+
+    // QR Code 與網址複製
+    document.getElementById("btn-show-qr").addEventListener("click", () => {
+      const url = getStudentUrl();
+      document.getElementById("qr-image").src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(url)}`;
+      document.getElementById("qr-url-text").textContent = url;
+      document.getElementById("qr-modal").classList.remove("hidden");
+    });
+
+    document.getElementById("btn-close-qr").addEventListener("click", () => {
+      document.getElementById("qr-modal").classList.add("hidden");
+    });
+
+    document.getElementById("btn-copy-url").addEventListener("click", async () => {
+      const url = getStudentUrl();
+      await navigator.clipboard.writeText(url);
+      const btn = document.getElementById("btn-copy-url");
+      const oldText = btn.textContent;
+      btn.textContent = "✅ 已複製！";
+      setTimeout(() => btn.textContent = oldText, 1800);
+    });
+
+    initFirebase();
+  </script>
+</body>
+</html>
